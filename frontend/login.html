@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+
+<style>
+
+:root{
+--bg:#f6f7fb;
+--card:#ffffff;
+--text:#222;
+--sub:#777;
+--accent:#6366f1;
+}
+
+body.dark{
+--bg:#111827;
+--card:#1f2937;
+--text:#f3f4f6;
+--sub:#9ca3af;
+--accent:#818cf8;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Inter,system-ui;
+}
+
+body{
+background:var(--bg);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+transition:.3s;
+}
+
+.card{
+background:var(--card);
+padding:40px;
+width:320px;
+border-radius:12px;
+box-shadow:0 10px 30px rgba(0,0,0,0.1);
+animation:fadeIn .4s ease;
+}
+
+h2{
+margin-bottom:20px;
+color:var(--text);
+}
+
+input{
+width:100%;
+padding:12px;
+margin-bottom:12px;
+border-radius:8px;
+border:1px solid rgba(0,0,0,0.1);
+background:var(--bg);
+color:var(--text);
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:8px;
+background:var(--accent);
+color:white;
+cursor:pointer;
+transition:.2s;
+}
+
+button:hover{
+transform:translateY(-2px);
+}
+
+.switch{
+margin-top:15px;
+font-size:14px;
+color:var(--sub);
+}
+
+.switch a{
+color:var(--accent);
+text-decoration:none;
+}
+
+.toggle{
+position:absolute;
+top:20px;
+right:20px;
+cursor:pointer;
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="toggle" onclick="toggleTheme()">🌙</div>
+
+<div class="card">
+
+<h2>Login</h2>
+
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<div class="switch">
+Belum punya akun?
+<a href="register.html">Register</a>
+</div>
+
+</div>
+
+<script>
+
+function toggleTheme(){
+document.body.classList.toggle("dark")
+localStorage.setItem("theme",
+document.body.classList.contains("dark")?"dark":"light")
+}
+
+if(localStorage.getItem("theme")==="dark"){
+document.body.classList.add("dark")
+}
+
+async function login(){
+
+const username=document.getElementById("username").value
+const password=document.getElementById("password").value
+
+const res=await fetch("http://localhost:3000/api/auth/login",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({username,password})
+
+})
+
+const data=await res.json()
+
+if(data.token){
+
+localStorage.setItem("token",data.token)
+localStorage.setItem("username",username)
+
+window.location="notes.html"
+
+}else{
+
+alert(data.message)
+
+}
+
+}
+
+document.addEventListener("keypress",e=>{
+if(e.key==="Enter") login()
+})
+
+</script>
+
+</body>
+</html>
